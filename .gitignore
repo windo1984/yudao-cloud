@@ -58,3 +58,11 @@ application-my.yaml
 /output
 /.playwright-cli
 /.playwright-mcp
+/models/preview
+models/relations.csv
+/models/tools
+models/yudao-cloud.pdb
+models/schema.json
+p.py
+p2.py
+p3.py
