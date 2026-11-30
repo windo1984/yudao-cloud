@@ -17,3 +17,19 @@
 ALTER TABLE member.member_level ALTER COLUMN icon DROP NOT NULL;
 ALTER TABLE member.member_level ALTER COLUMN background_url DROP NOT NULL;
 ALTER TABLE member.member_group ALTER COLUMN remark DROP NOT NULL;
+
+/*
+ 补充：会员管理页与会员详情页接口 500 的字段缺失
+   1) /member/user/page    → 字段 "introduction" 不存在（MemberUserDO.introduction）
+   2) /member/address/list → 字段 "tenant_id" 不存在（MemberAddressDO extends TenantBaseDO）
+
+ 执行后建议断开旧连接（pg_terminate_backend）或重启后端，让连接池拿到新表结构。
+*/
+ALTER TABLE member.member_user
+    ADD COLUMN IF NOT EXISTS introduction VARCHAR(255) DEFAULT '';
+
+UPDATE member.member_user SET introduction = '' WHERE introduction IS NULL;
+
+ALTER TABLE member.member_address
+    ADD COLUMN IF NOT EXISTS tenant_id BIGINT NOT NULL DEFAULT 0;
+
