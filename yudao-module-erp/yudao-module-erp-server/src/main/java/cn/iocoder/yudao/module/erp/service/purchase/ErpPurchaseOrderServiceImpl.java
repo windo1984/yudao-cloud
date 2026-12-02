@@ -75,8 +75,10 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         }
 
         // 2.1 插入订单
+        // 入库数量、退货数量必须是 0，不能为 null：否则反审批、入库/退货数量校验会出现 NPE
         ErpPurchaseOrderDO purchaseOrder = BeanUtils.toBean(createReqVO, ErpPurchaseOrderDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()));
+                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus())
+                .setInCount(BigDecimal.ZERO).setReturnCount(BigDecimal.ZERO));
         calculateTotalPrice(purchaseOrder, purchaseOrderItems);
         purchaseOrderMapper.insert(purchaseOrder);
         // 2.2 插入订单项
@@ -134,11 +136,13 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
             throw exception(approve ? PURCHASE_ORDER_APPROVE_FAIL : PURCHASE_ORDER_PROCESS_FAIL);
         }
         // 1.3 存在采购入单，无法反审核
-        if (!approve && purchaseOrder.getInCount().compareTo(BigDecimal.ZERO) > 0) {
+        if (!approve && ObjectUtil.defaultIfNull(purchaseOrder.getInCount(), BigDecimal.ZERO)
+                .compareTo(BigDecimal.ZERO) > 0) {
             throw exception(PURCHASE_ORDER_PROCESS_FAIL_EXISTS_IN);
         }
         // 1.4 存在采购退货单，无法反审核
-        if (!approve && purchaseOrder.getReturnCount().compareTo(BigDecimal.ZERO) > 0) {
+        if (!approve && ObjectUtil.defaultIfNull(purchaseOrder.getReturnCount(), BigDecimal.ZERO)
+                .compareTo(BigDecimal.ZERO) > 0) {
             throw exception(PURCHASE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
         }
 
@@ -159,6 +163,9 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         return convertList(list, o -> BeanUtils.toBean(o, ErpPurchaseOrderItemDO.class, item -> {
             item.setProductUnitId(productMap.get(item.getProductId()).getUnitId());
             item.setTotalPrice(MoneyUtils.priceMultiply(item.getProductPrice(), item.getCount()));
+            // 入库数量、退货数量初始为 0，避免后续入库/退货数量校验 NPE
+            item.setInCount(BigDecimal.ZERO);
+            item.setReturnCount(BigDecimal.ZERO);
             if (item.getTotalPrice() == null) {
                 return;
             }
@@ -193,7 +200,7 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         // 1. 更新每个采购订单项
         orderItems.forEach(item -> {
             BigDecimal inCount = inCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getInCount().compareTo(inCount) == 0) {
+            if (ObjectUtil.defaultIfNull(item.getInCount(), BigDecimal.ZERO).compareTo(inCount) == 0) {
                 return;
             }
             if (inCount.compareTo(item.getCount()) > 0) {
@@ -213,10 +220,10 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
         // 1. 更新每个采购订单项
         orderItems.forEach(item -> {
             BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getReturnCount().compareTo(returnCount) == 0) {
+            if (ObjectUtil.defaultIfNull(item.getReturnCount(), BigDecimal.ZERO).compareTo(returnCount) == 0) {
                 return;
             }
-            if (returnCount.compareTo(item.getInCount()) > 0) {
+            if (returnCount.compareTo(ObjectUtil.defaultIfNull(item.getInCount(), BigDecimal.ZERO)) > 0) {
                 throw exception(PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED,
                         productService.getProduct(item.getProductId()).getName(), item.getInCount());
             }

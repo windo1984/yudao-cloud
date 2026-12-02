@@ -83,8 +83,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         }
 
         // 2.1 插入订单
+        // 出库数量、退货数量必须是 0，不能为 null：否则反审核、出库/退货数量校验会出现 NPE
         ErpSaleOrderDO saleOrder = BeanUtils.toBean(createReqVO, ErpSaleOrderDO.class, in -> in
-                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()));
+                .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus())
+                .setOutCount(BigDecimal.ZERO).setReturnCount(BigDecimal.ZERO));
         calculateTotalPrice(saleOrder, saleOrderItems);
         saleOrderMapper.insert(saleOrder);
         // 2.2 插入订单项
@@ -146,11 +148,13 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             throw exception(approve ? SALE_ORDER_APPROVE_FAIL : SALE_ORDER_PROCESS_FAIL);
         }
         // 1.3 存在销售出库单，无法反审核
-        if (!approve && saleOrder.getOutCount().compareTo(BigDecimal.ZERO) > 0) {
+        if (!approve && ObjectUtil.defaultIfNull(saleOrder.getOutCount(), BigDecimal.ZERO)
+                .compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_OUT);
         }
         // 1.4 存在销售退货单，无法反审核
-        if (!approve && saleOrder.getReturnCount().compareTo(BigDecimal.ZERO) > 0) {
+        if (!approve && ObjectUtil.defaultIfNull(saleOrder.getReturnCount(), BigDecimal.ZERO)
+                .compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN);
         }
 
@@ -171,6 +175,9 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         return convertList(list, o -> BeanUtils.toBean(o, ErpSaleOrderItemDO.class, item -> {
             item.setProductUnitId(productMap.get(item.getProductId()).getUnitId());
             item.setTotalPrice(MoneyUtils.priceMultiply(item.getProductPrice(), item.getCount()));
+            // 出库数量、退货数量初始为 0，避免后续出库/退货数量校验 NPE
+            item.setOutCount(BigDecimal.ZERO);
+            item.setReturnCount(BigDecimal.ZERO);
             if (item.getTotalPrice() == null) {
                 return;
             }
@@ -225,10 +232,10 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 1. 更新每个销售订单项
         orderItems.forEach(item -> {
             BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
-            if (item.getReturnCount().compareTo(returnCount) == 0) {
+            if (ObjectUtil.defaultIfNull(item.getReturnCount(), BigDecimal.ZERO).compareTo(returnCount) == 0) {
                 return;
             }
-            if (returnCount.compareTo(item.getOutCount()) > 0) {
+            if (returnCount.compareTo(ObjectUtil.defaultIfNull(item.getOutCount(), BigDecimal.ZERO)) > 0) {
                 throw exception(SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED,
                         productService.getProduct(item.getProductId()).getName(), item.getOutCount());
             }
