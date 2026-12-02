@@ -49,12 +49,12 @@ public interface ErpSaleOrderMapper extends BaseMapperX<ErpSaleOrderDO> {
         // 可销售出库
         if (Boolean.TRUE.equals(reqVO.getOutEnable())) {
             query.eq(ErpSaleOrderDO::getStatus, ErpAuditStatus.APPROVE.getStatus())
-                    .apply("t.out_count < t.total_count");
+                    .apply("coalesce(t.out_count, 0) < coalesce(t.total_count, 0)");
         }
         // 可销售退货
         if (Boolean.TRUE.equals(reqVO.getReturnEnable())) {
             query.eq(ErpSaleOrderDO::getStatus, ErpAuditStatus.APPROVE.getStatus())
-                    .apply("t.return_count < t.out_count");
+                    .apply("coalesce(t.return_count, 0) < coalesce(t.out_count, 0)");
         }
         if (reqVO.getProductId() != null) {
             query.leftJoin(ErpSaleOrderItemDO.class, ErpSaleOrderItemDO::getOrderId, ErpSaleOrderDO::getId)

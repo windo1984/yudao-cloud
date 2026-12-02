@@ -91,7 +91,8 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         // 2.1 插入退货
         ErpSaleReturnDO saleReturn = BeanUtils.toBean(createReqVO, ErpSaleReturnDO.class, in -> in
                 .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()))
-                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId());
+                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId())
+                .setRefundPrice(BigDecimal.ZERO);
         calculateTotalPrice(saleReturn, saleReturnItems);
         saleReturnMapper.insert(saleReturn);
         // 2.2 插入退货项
@@ -124,7 +125,8 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
 
         // 2.1 更新退货
         ErpSaleReturnDO updateObj = BeanUtils.toBean(updateReqVO, ErpSaleReturnDO.class)
-                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId());
+                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId())
+                .setRefundPrice(BigDecimal.ZERO);
         calculateTotalPrice(updateObj, saleReturnItems);
         saleReturnMapper.updateById(updateObj);
         // 2.2 更新退货项
@@ -146,6 +148,9 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         // 计算优惠价格
         if (saleReturn.getDiscountPercent() == null) {
             saleReturn.setDiscountPercent(BigDecimal.ZERO);
+        }
+        if (saleReturn.getOtherPrice() == null) {
+            saleReturn.setOtherPrice(BigDecimal.ZERO);
         }
         saleReturn.setDiscountPrice(MoneyUtils.priceMultiplyPercent(saleReturn.getTotalPrice(), saleReturn.getDiscountPercent()));
         saleReturn.setTotalPrice(saleReturn.getTotalPrice().subtract(saleReturn.getDiscountPrice()).add(saleReturn.getOtherPrice()));
@@ -171,8 +176,9 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
         if (saleReturn.getStatus().equals(status)) {
             throw exception(approve ? SALE_RETURN_APPROVE_FAIL : SALE_RETURN_PROCESS_FAIL);
         }
-        // 1.3 校验已退款
-        if (!approve && saleReturn.getRefundPrice().compareTo(BigDecimal.ZERO) > 0) {
+        // 1.3 校验已退款（refundPrice 可能为 null，视为 0）
+        BigDecimal refundPrice = saleReturn.getRefundPrice();
+        if (!approve && refundPrice != null && refundPrice.compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_RETURN_PROCESS_FAIL_EXISTS_REFUND);
         }
 
@@ -198,7 +204,7 @@ public class ErpSaleReturnServiceImpl implements ErpSaleReturnService {
     @Override
     public void updateSaleReturnRefundPrice(Long id, BigDecimal refundPrice) {
         ErpSaleReturnDO saleReturn = saleReturnMapper.selectById(id);
-        if (saleReturn.getRefundPrice().compareTo(refundPrice) == 0) {
+        if (saleReturn.getRefundPrice() != null && saleReturn.getRefundPrice().compareTo(refundPrice) == 0) {
             return;
         }
         if (refundPrice.compareTo(saleReturn.getTotalPrice()) > 0) {

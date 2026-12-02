@@ -91,7 +91,8 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         // 2.1 插入出库
         ErpSaleOutDO saleOut = BeanUtils.toBean(createReqVO, ErpSaleOutDO.class, in -> in
                 .setNo(no).setStatus(ErpAuditStatus.PROCESS.getStatus()))
-                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId());
+                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId())
+                .setReceiptPrice(BigDecimal.ZERO);
         calculateTotalPrice(saleOut, saleOutItems);
         saleOutMapper.insert(saleOut);
         // 2.2 插入出库项
@@ -124,7 +125,8 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
         // 2.1 更新出库
         ErpSaleOutDO updateObj = BeanUtils.toBean(updateReqVO, ErpSaleOutDO.class)
-                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId());
+                .setOrderNo(saleOrder.getNo()).setCustomerId(saleOrder.getCustomerId())
+                .setReceiptPrice(BigDecimal.ZERO);
         calculateTotalPrice(updateObj, saleOutItems);
         saleOutMapper.updateById(updateObj);
         // 2.2 更新出库项
@@ -171,8 +173,9 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
         if (saleOut.getStatus().equals(status)) {
             throw exception(approve ? SALE_OUT_APPROVE_FAIL : SALE_OUT_PROCESS_FAIL);
         }
-        // 1.3 校验已退款
-        if (!approve && saleOut.getReceiptPrice().compareTo(BigDecimal.ZERO) > 0) {
+        // 1.3 校验已退款（receiptPrice 可能为 null，视为 0）
+        BigDecimal receiptPrice = saleOut.getReceiptPrice();
+        if (!approve && receiptPrice != null && receiptPrice.compareTo(BigDecimal.ZERO) > 0) {
             throw exception(SALE_OUT_PROCESS_FAIL_EXISTS_RECEIPT);
         }
 
@@ -198,7 +201,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     @Override
     public void updateSaleInReceiptPrice(Long id, BigDecimal receiptPrice) {
         ErpSaleOutDO saleOut = saleOutMapper.selectById(id);
-        if (saleOut.getReceiptPrice().compareTo(receiptPrice) == 0) {
+        if (saleOut.getReceiptPrice() != null && saleOut.getReceiptPrice().compareTo(receiptPrice) == 0) {
             return;
         }
         if (receiptPrice.compareTo(saleOut.getTotalPrice()) > 0) {
