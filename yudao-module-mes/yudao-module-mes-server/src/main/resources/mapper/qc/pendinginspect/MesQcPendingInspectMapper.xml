@@ -108,7 +108,7 @@
                 s.client_id AS clientId
             FROM mes_wm_product_sales s
                 JOIN mes_wm_product_sales_line sl ON s.id = sl.sales_id
-            WHERE sl.oqc_check_flag = 1
+            WHERE sl.oqc_check_flag = #{trueValue}
               AND sl.oqc_id IS NULL
               AND s.status = ${@cn.iocoder.yudao.module.mes.enums.wm.MesWmProductSalesStatusEnum@CONFIRMED.status}
               AND s.deleted = 0
