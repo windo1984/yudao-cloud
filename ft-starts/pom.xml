@@ -13,9 +13,11 @@
     <version>${revision}</version>
     <packaging>pom</packaging>
 
-    <!-- 本聚合 pom 自带版本属性，保证从 ft-starts 单独构建时 revision 属性也能解析 -->
+    <!-- 本聚合 pom 自带版本属性，保证从 ft-starts 单独构建时 revision 属性也能解析
+         注意：必须与根 pom 的 <revision> 保持一致，否则 ft-start-* 会按旧版本解析父 POM，
+         导致依赖管理（如 jackson-annotations）落到旧 BOM 上 -->
     <properties>
-        <revision>2026.10-jdk25-SNAPSHOT</revision>
+        <revision>2026.11-jdk25-SNAPSHOT</revision>
         <spring.boot.version>4.1.2</spring.boot.version>
     </properties>
     <modules>
