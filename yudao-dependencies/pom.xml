@@ -114,6 +114,9 @@
         <!-- https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java -->
         <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
         <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
+        <!-- 注意：nacos-client 3.1.x 带入 jackson-databind 2.21.7，其 JacksonAnnotationIntrospector 依赖
+             jackson-annotations 2.21 才有的 JsonSerializeAs，2.20 及以下会 NoClassDefFoundError -->
+        <jackson-annotations.version>2.21</jackson-annotations.version>
     </properties>
 
     <dependencyManagement>
@@ -208,6 +211,12 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-jackson</artifactId>
                 <version>${spring.boot.version}</version>
+            </dependency>
+            <!-- 锁定 jackson-annotations 版本，避免被 nacos-client 等旧传递依赖降级 -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson-annotations.version}</version>
             </dependency>
 
             <dependency>
