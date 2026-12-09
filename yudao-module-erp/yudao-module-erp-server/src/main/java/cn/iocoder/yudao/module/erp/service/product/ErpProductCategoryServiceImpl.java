@@ -35,7 +35,7 @@ import static cn.iocoder.yudao.module.erp.enums.ErrorCodeConstants.*;
 @Validated
 public class ErpProductCategoryServiceImpl implements ErpProductCategoryService {
 
-    @Resource
+    @Resource(name = "erpProductCategoryMapper") // 区分 Mall 模块的同名 Mapper
     private ErpProductCategoryMapper productCategoryMapper;
 
     @Resource
