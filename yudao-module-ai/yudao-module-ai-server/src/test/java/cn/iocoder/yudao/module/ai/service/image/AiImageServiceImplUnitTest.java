@@ -1007,7 +1007,7 @@ public class AiImageServiceImplUnitTest extends BaseMockitoUnitTest {
     private void mockDefaultChatModel() {
         when(modelService.getRequiredDefaultModel(AiModelTypeEnum.CHAT.getType())).thenReturn(new AiModelDO()
                 .setId(MODEL_ID).setPlatform(AiPlatformEnum.OPENAI.getPlatform()).setModel("gpt-4o-mini")
-                .setTemperature(0.7).setMaxTokens(1024));
+                .setTemperature(0.7).setMaxOutputTokens(1024));
     }
 
     // ========== 公共方法 ==========

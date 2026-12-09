@@ -264,7 +264,7 @@ public class SemanticTextSplitter extends TextSplitter {
             String chunk = text.substring(i, end);
             chunks.add(chunk.trim());
         }
-        log.warn("文本过长，已强制按字符切分，可能影响语义完整性");
+        log.warn("[forceSplitLongText][文本过长，已强制按字符切分，可能影响语义完整性]");
         return chunks;
     }
 
