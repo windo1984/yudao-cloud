@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.hrm.service.employee.info;
 
+import cn.hutool.core.util.ObjectUtil;
+
 import cn.iocoder.yudao.module.hrm.service.employee.config.HrmEmployeeFieldConfigService;
 import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeChangeRecordService;
 import cn.iocoder.yudao.module.hrm.service.employee.employment.HrmEmployeeQuitInfoService;

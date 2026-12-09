@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.hrm.service.employee.employment;
 
+import cn.hutool.core.util.ObjectUtil;
+
 import cn.iocoder.yudao.module.hrm.service.employee.info.HrmEmployeeService;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;

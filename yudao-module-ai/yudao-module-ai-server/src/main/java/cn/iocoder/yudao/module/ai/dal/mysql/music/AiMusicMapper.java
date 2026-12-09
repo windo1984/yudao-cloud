@@ -70,9 +70,8 @@ public interface AiMusicMapper extends BaseMapperX<AiMusicDO> {
                 .orderByAsc(AiMusicDO::getId), limit);
     }
 
-    default List<AiMusicDO> selectListByProviderIdAndTaskId(Long providerId, String taskId) {
+    default List<AiMusicDO> selectListByTaskId(String taskId) {
         return selectList(new LambdaQueryWrapperX<AiMusicDO>()
-                .eq(AiMusicDO::getProviderId, providerId)
                 .eq(AiMusicDO::getTaskId, taskId)
                 .orderByAsc(AiMusicDO::getId));
     }

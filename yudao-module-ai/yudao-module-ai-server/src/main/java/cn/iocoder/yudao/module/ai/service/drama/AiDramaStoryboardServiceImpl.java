@@ -237,20 +237,20 @@ public class AiDramaStoryboardServiceImpl implements AiDramaStoryboardService {
         AiDramaStoryboardDO storyboard = validateStoryboardMy(id, userId);
         validateVideoNotRunning(storyboard);
         // 删除：关键帧、视频提交记录一并删除
-        assetService.deleteStoryboardFrameList(Collections.singletonList(id));
-        videoSubmissionMapper.deleteByStoryboardIds(Collections.singletonList(id));
+        assetService.deleteStoryboardFrameListByStoryboardIds(Collections.singletonList(id));
+        videoSubmissionMapper.deleteListByStoryboardIds(Collections.singletonList(id));
         storyboardMapper.deleteById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void replaceStoryboardList(Long projectId, Long scriptId, List<AiDramaStoryboardDO> storyboards) {
+    public void updateStoryboardList(Long projectId, Long scriptId, List<AiDramaStoryboardDO> storyboards) {
         // 删除该剧本版本原来的分镜，以及它们的关键帧、视频提交记录
         List<Long> oldIds = convertList(storyboardMapper.selectListByProjectId(projectId), AiDramaStoryboardDO::getId,
                 item -> Objects.equals(item.getScriptId(), scriptId));
-        assetService.deleteStoryboardFrameList(oldIds);
+        assetService.deleteStoryboardFrameListByStoryboardIds(oldIds);
         if (CollUtil.isNotEmpty(oldIds)) {
-            videoSubmissionMapper.deleteByStoryboardIds(oldIds);
+            videoSubmissionMapper.deleteListByStoryboardIds(oldIds);
         }
         storyboardMapper.deleteByProjectIdAndScriptId(projectId, scriptId);
         // 插入新的分镜

@@ -199,7 +199,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
     }
 
     @Override
-    public void updateSaleInReceiptPrice(Long id, BigDecimal receiptPrice) {
+    public void updateSaleOutReceiptPrice(Long id, BigDecimal receiptPrice) {
         ErpSaleOutDO saleOut = saleOutMapper.selectById(id);
         if (saleOut.getReceiptPrice() != null && saleOut.getReceiptPrice().compareTo(receiptPrice) == 0) {
             return;
@@ -212,7 +212,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
     private List<ErpSaleOutItemDO> validateSaleOutItems(List<ErpSaleOutSaveReqVO.Item> list) {
         // 1. 校验产品存在
-        List<ErpProductDO> productList = productService.validProductList(
+        List<ErpProductDO> productList = productService.validateProductList(
                 convertSet(list, ErpSaleOutSaveReqVO.Item::getProductId));
         Map<Long, ErpProductDO> productMap = convertMap(productList, ErpProductDO::getId);
         // 2. 转化为 ErpSaleOutItemDO 列表
@@ -249,7 +249,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteSaleOut(List<Long> ids) {
+    public void deleteSaleOutList(List<Long> ids) {
         // 1. 校验不处于已审批
         List<ErpSaleOutDO> saleOuts = saleOutMapper.selectByIds(ids);
         if (CollUtil.isEmpty(saleOuts)) {

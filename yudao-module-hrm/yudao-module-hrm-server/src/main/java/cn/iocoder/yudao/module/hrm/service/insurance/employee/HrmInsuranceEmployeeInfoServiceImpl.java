@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.hrm.service.insurance.employee;
 
+import cn.hutool.core.util.ObjectUtil;
+
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;

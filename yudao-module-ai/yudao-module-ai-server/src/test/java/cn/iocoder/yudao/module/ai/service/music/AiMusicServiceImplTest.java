@@ -463,7 +463,7 @@ public class AiMusicServiceImplTest extends BaseMockitoUnitTest {
                 .setCoverUrl("https://cdn.example.com/cover.png");
 
         // 调用
-        musicService.updateMusicMy(reqVO, USER_ID);
+        musicService.updateMyMusic(reqVO, USER_ID);
         // 断言：只修改名称、封面；公开状态由管理员在【音乐生成管理】修改
         ArgumentCaptor<AiMusicDO> captor = ArgumentCaptor.forClass(AiMusicDO.class);
         verify(musicMapper).updateById(captor.capture());
@@ -480,7 +480,7 @@ public class AiMusicServiceImplTest extends BaseMockitoUnitTest {
                 .setStatus(AiMusicStatusEnum.SUCCESS.getStatus()).setPublicStatus(true));
 
         // 调用，并断言异常
-        assertServiceException(() -> musicService.updateMusicMy(new AiMusicUpdateMyReqVO().setId(MUSIC_ID)
+        assertServiceException(() -> musicService.updateMyMusic(new AiMusicUpdateMyReqVO().setId(MUSIC_ID)
                 .setTitle("新名称"), USER_ID), MUSIC_NOT_EXISTS);
         verify(musicMapper, never()).updateById(any(AiMusicDO.class));
     }
@@ -492,7 +492,7 @@ public class AiMusicServiceImplTest extends BaseMockitoUnitTest {
                 .setStatus(AiMusicStatusEnum.FAIL.getStatus()));
 
         // 调用，并断言异常
-        assertServiceException(() -> musicService.updateMusicMy(new AiMusicUpdateMyReqVO().setId(MUSIC_ID)
+        assertServiceException(() -> musicService.updateMyMusic(new AiMusicUpdateMyReqVO().setId(MUSIC_ID)
                 .setTitle("新名称"), USER_ID), MUSIC_STATUS_NOT_SUCCESS);
     }
 

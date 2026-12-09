@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.hrm.service.employee.experience;
 
+import cn.hutool.core.util.ObjectUtil;
+
 import cn.iocoder.yudao.module.hrm.service.employee.info.HrmEmployeeService;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.hrm.controller.admin.employee.vo.certificate.HrmEmployeeCertificateSaveReqVO;

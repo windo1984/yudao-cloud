@@ -69,7 +69,7 @@ public class AiChatConversationServiceImpl implements AiChatConversationService 
         // 2. 创建 AiChatConversationDO 聊天对话
         AiChatConversationDO conversation = new AiChatConversationDO().setUserId(userId).setPinned(false)
                 .setModelId(model.getId()).setModel(model.getModel())
-                .setTemperature(model.getTemperature()).setMaxTokens(model.getMaxTokens()).setMaxContexts(model.getMaxContexts());
+                .setTemperature(model.getTemperature()).setMaxTokens(model.getMaxOutputTokens()).setMaxContexts(model.getMaxContexts());
         if (role != null) {
             conversation.setTitle(role.getName()).setRoleId(role.getId()).setSystemMessage(role.getSystemMessage());
         } else {
@@ -141,7 +141,7 @@ public class AiChatConversationServiceImpl implements AiChatConversationService 
     }
 
     private void validateChatModel(AiModelDO model) {
-        if (ObjectUtil.isAllNotEmpty(model.getTemperature(), model.getMaxTokens(), model.getMaxContexts())) {
+        if (ObjectUtil.isAllNotEmpty(model.getTemperature(), model.getMaxOutputTokens(), model.getMaxContexts())) {
             return;
         }
         Assert.equals(model.getType(), AiModelTypeEnum.CHAT.getType(), "模型类型不正确：" + model);

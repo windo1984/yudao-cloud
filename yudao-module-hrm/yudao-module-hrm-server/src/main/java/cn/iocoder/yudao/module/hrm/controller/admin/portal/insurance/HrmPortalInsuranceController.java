@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.hrm.controller.admin.portal.insurance;
 
+import cn.hutool.core.util.ObjectUtil;
+
 import cn.hutool.core.util.BooleanUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;

@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.pms.service.kb.library;
 
+import cn.hutool.core.util.ObjUtil;
+
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;

@@ -91,7 +91,7 @@ public interface AiMusicService {
      * @param updateReqVO 更新信息
      * @param userId 用户编号
      */
-    void updateMusicMy(AiMusicUpdateMyReqVO updateReqVO, Long userId);
+    void updateMyMusic(AiMusicUpdateMyReqVO updateReqVO, Long userId);
 
     /**
      * 删除【我的】音乐
@@ -128,11 +128,10 @@ public interface AiMusicService {
     /**
      * 获得同一次中转任务的音乐列表：生成成功后拆分为每首一行，共享 provider_id、task_id
      *
-     * @param providerId 提交时绑定的模型供应商编号
      * @param taskId 中转任务编号
      * @return 音乐列表，按编号升序
      */
-    List<AiMusicDO> getMusicListByTask(Long providerId, String taskId);
+    List<AiMusicDO> getMusicListByTask(String taskId);
 
     /**
      * 更新音乐

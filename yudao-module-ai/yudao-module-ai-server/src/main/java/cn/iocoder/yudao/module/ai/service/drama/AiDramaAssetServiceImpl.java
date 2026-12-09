@@ -194,7 +194,7 @@ public class AiDramaAssetServiceImpl implements AiDramaAssetService {
         // 校验存在
         validateCharacterMy(id, userId);
         // 删除：角色形象、样音一并删除
-        appearanceMapper.deleteByCharacterIds(Collections.singleton(id));
+        appearanceMapper.deleteListByCharacterIds(Collections.singleton(id));
         audioMapper.deleteByCharacterId(id);
         characterMapper.deleteById(id);
     }
@@ -833,7 +833,7 @@ public class AiDramaAssetServiceImpl implements AiDramaAssetService {
         // 1. 角色形象挂在角色下，先按角色删除
         List<Long> characterIds = convertList(characterMapper.selectListByProjectId(projectId), AiDramaCharacterDO::getId);
         if (CollUtil.isNotEmpty(characterIds)) {
-            appearanceMapper.deleteByCharacterIds(characterIds);
+            appearanceMapper.deleteListByCharacterIds(characterIds);
         }
         // 2. 角色、场景、视觉资产、音频
         characterMapper.deleteByProjectId(projectId);
@@ -999,11 +999,11 @@ public class AiDramaAssetServiceImpl implements AiDramaAssetService {
     }
 
     @Override
-    public void deleteStoryboardFrameList(Collection<Long> storyboardIds) {
+    public void deleteStoryboardFrameListByStoryboardIds(Collection<Long> storyboardIds) {
         if (CollUtil.isEmpty(storyboardIds)) {
             return;
         }
-        visualAssetMapper.deleteByStoryboardIds(storyboardIds);
+        visualAssetMapper.deleteListByStoryboardIds(storyboardIds);
     }
 
     /**

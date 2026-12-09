@@ -101,12 +101,12 @@ public class AiImageServiceImpl implements AiImageService {
 
     @Override
     public PageResult<AiImageDO> getImagePageMy(Long userId, PageParam pageReqVO) {
-        return imageMapper.selectPageMy(userId, pageReqVO);
+        return imageMapper.selectPageByUserId(userId, pageReqVO);
     }
 
     @Override
     public PageResult<AiImageDO> getImagePagePublic(AiImagePublicPageReqVO pageReqVO) {
-        return imageMapper.selectPage(pageReqVO);
+        return imageMapper.selectPageByPublic(pageReqVO);
     }
 
     @Override
@@ -287,7 +287,7 @@ public class AiImageServiceImpl implements AiImageService {
         AiModelDO model = modelService.getRequiredDefaultModel(AiModelTypeEnum.CHAT.getType());
         ChatModel chatModel = modelService.getChatModel(model.getId());
         ChatOptions options = AiChatUtils.buildChatOptions(AiPlatformEnum.validatePlatform(model.getPlatform()),
-                model.getModel(), model.getTemperature(), model.getMaxTokens());
+                model.getModel(), model.getTemperature(), model.getMaxOutputTokens());
         Prompt prompt = new Prompt(Arrays.asList(new SystemMessage(OPTIMIZE_PROMPT_SYSTEM),
                 new UserMessage(reqVO.getPrompt())), options);
 

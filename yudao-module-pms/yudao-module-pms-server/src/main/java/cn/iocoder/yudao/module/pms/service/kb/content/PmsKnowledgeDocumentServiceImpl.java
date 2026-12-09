@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.pms.service.kb.content;
 
+import cn.hutool.core.util.ObjUtil;
+
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
